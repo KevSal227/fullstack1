@@ -3,7 +3,6 @@
 
 
 <img width="1352" height="819" alt="Screenshot 2026-12-09 at 1 42 16 PM" src="https://github.com/user-attachments/assets/b029c4fd-3f50-4682-b66b-0500c8c34e8c" />
-![Uploading Screenshot 2026-12-09 at 12.24.23 PM.png…]()
 
 
 ## link to project 
