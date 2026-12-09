@@ -1,5 +1,5 @@
 // server.js
-
+require('dotenv').config();
 // set up ======================================================================
 // get all the tools we need
 var express  = require('express');
@@ -40,7 +40,7 @@ app.set('view engine', 'ejs'); // set up ejs for templating
 
 // required for passport
 app.use(session({
-    secret: 'rcbootcamp2021b', // session secret
+  secret: process.env.SESSION_SECRET,
     resave: true,
     saveUninitialized: true
 }));
