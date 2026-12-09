@@ -1,54 +1,66 @@
-// server.js
+
 require('dotenv').config();
-// set up ======================================================================
-// get all the tools we need
-var express  = require('express');
-var app      = express();
-var port     = process.env.PORT || 8080;
-const MongoClient = require('mongodb').MongoClient
+
+// Set up
+var express = require('express');
+var app = express();
+var port = process.env.PORT || 8080;
+
 var mongoose = require('mongoose');
 var passport = require('passport');
-var flash    = require('connect-flash');
-
-var morgan       = require('morgan');
+var flash = require('connect-flash');
+var morgan = require('morgan');
 var cookieParser = require('cookie-parser');
-var bodyParser   = require('body-parser');
-var session      = require('express-session');
+var bodyParser = require('body-parser');
+var session = require('express-session');
 
 var configDB = require('./config/database.js');
 
-var db
+// Passport configuration
+require('./config/passport')(passport);
 
-// configuration ===============================================================
-mongoose.connect(configDB.url, (err, database) => {
-  if (err) return console.log(err)
-  db = database
-  require('./app/routes.js')(app, passport, db);
-}); // connect to our database
-
-require('./config/passport')(passport); // pass passport for configuration
-
-// set up our express application
-app.use(morgan('dev')); // log every request to the console
-app.use(cookieParser()); // read cookies (needed for auth)
-app.use(bodyParser.json()); // get information from html forms
+// Express configuration
+app.use(morgan('dev'));
+app.use(cookieParser());
+app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-app.use(express.static('public'))
+app.use(express.static('public'));
 
+app.set('view engine', 'ejs');
 
-app.set('view engine', 'ejs'); // set up ejs for templating
-
-// required for passport
+// Session configuration
 app.use(session({
-  secret: process.env.SESSION_SECRET,
-    resave: true,
-    saveUninitialized: true
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false
 }));
+
 app.use(passport.initialize());
-app.use(passport.session()); // persistent login sessions
-app.use(flash()); // use connect-flash for flash messages stored in session
+app.use(passport.session());
+app.use(flash());
 
+// Database connection
+mongoose.connect(configDB.url, {
+    dbName: configDB.dbName,
+    useNewUrlParser: true,
+    useUnifiedTopology: true
+}, (err) => {
 
-// launch ======================================================================
-app.listen(port);
-console.log('The magic happens on port ' + port);
+    if (err) {
+        console.error('MongoDB connection failed:', err.message);
+        process.exit(1);
+    }
+
+    console.log('MongoDB connected successfully');
+
+    var db = mongoose.connection.db;
+
+    // Routes
+    require('./app/routes.js')(app, passport, db);
+
+    // Launch server
+    app.listen(port, () => {
+        console.log('The magic happens on port ' + port);
+    });
+
+});
